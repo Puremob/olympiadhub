@@ -1,0 +1,42 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import { getLessons, getProblems, lessonsOfProblem } from '../../lib/content';
+import { sourceLabel } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const problems = await getProblems();
+  return problems.map((problem) => ({
+    params: { id: problem.id },
+    props: { problem },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { problem } = Astro.props;
+
+const related = lessonsOfProblem(await getLessons(), problem);
+---
+
+<BaseLayout
+  title={problem.data.title}
+  description={`${sourceLabel(problem.data)}. ${problem.data.topic}: условие, подсказка и решение.`}
+>
+  <a class="back" href={url('problems')}>← Все задачи</a>
+  <ProblemCard problem={problem} />
+  {
+    related.length > 0 && (
+      <p class="related">
+        Теория по теме:{' '}
+        {related.map((l, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={url(`lessons/${l.id}`)}>{l.data.title}</a>
+          </>
+        ))}
+      </p>
+    )
+  }
+</BaseLayout>

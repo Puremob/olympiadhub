@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import DailyProblem from '../components/DailyProblem.tsx';
+import type { DailyItem } from '../components/DailyProblem.tsx';
+import { getLessons, getProblems } from '../lib/content';
+import { sourceLabel } from '../lib/labels';
+import { lessonsCount, problemsCount } from '../lib/format';
+import { dayIndex } from '../lib/daily';
+import { url } from '../lib/url';
+
+const [lessons, problems] = await Promise.all([getLessons(), getProblems()]);
+
+const dailyItems: DailyItem[] = problems.map((p) => ({
+  title: p.data.title,
+  direction: p.data.direction,
+  topic: p.data.topic,
+  level: p.data.level,
+  source: sourceLabel(p.data),
+  href: url(`problems/${p.id}`),
+}));
+const initialIndex = dayIndex(dailyItems.length);
+
+const stats = (direction: 'math' | 'info') => ({
+  lessons: lessons.filter((l) => l.data.direction === direction).length,
+  problems: problems.filter((p) => p.data.direction === direction).length,
+});
+const math = stats('math');
+const info = stats('info');
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1>Открой свой потенциал!</h1>
+    <p class="lead">Изучай теорию, решай олимпиадные задачи и развивай математическое мышление.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href={url('lessons')}>Начать обучение</a>
+      <a class="btn btn-ghost" href={url('problems')}>Решать задачи</a>
+    </div>
+  </section>
+
+  <DailyProblem client:load items={dailyItems} initialIndex={initialIndex} />
+  <div style="margin-bottom: 30px"></div>
+
+  <h2 class="sect">Выбери направление</h2>
+  <div class="grid2">
+    <a class="card dir" href={`${url('lessons')}?dir=math`}>
+      <Icon name="calc" class="math" />
+      <h3>Математика</h3>
+      <p class="muted">Алгебра, теория чисел, комбинаторика</p>
+      <p class="muted stats">{lessonsCount(math.lessons)} · {problemsCount(math.problems)}</p>
+      <span class="go">Перейти →</span>
+    </a>
+    <a class="card dir" href={`${url('lessons')}?dir=info`}>
+      <Icon name="code" class="info" />
+      <h3>Информатика</h3>
+      <p class="muted">Алгоритмы и программирование</p>
+      <p class="muted stats">{lessonsCount(info.lessons)} · {problemsCount(info.problems)}</p>
+      <span class="go">Перейти →</span>
+    </a>
+  </div>
+
+  <h2 class="sect">Почему Olympiad Hub?</h2>
+  <section class="card why">
+    <ul>
+      <li>
+        <Icon name="book" />
+        <div>
+          <strong>Структурированные материалы</strong>
+          <span>Всё необходимое собрано в одном месте.</span>
+        </div>
+      </li>
+      <li>
+        <Icon name="target" />
+        <div>
+          <strong>Практика</strong>
+          <span>Олимпиадные задачи разной сложности.</span>
+        </div>
+      </li>
+      <li>
+        <Icon name="cap" />
+        <div>
+          <strong>Бесплатное обучение</strong>
+          <span>Доступ к знаниям без регистрации.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

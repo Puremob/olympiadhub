@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import type { ProblemEntry } from '../lib/content';
+import { DIRECTIONS, LEVELS, sourceLabel } from '../lib/labels';
+import { url } from '../lib/url';
+import Hint from './Hint.astro';
+import Solution from './Solution.astro';
+
+interface Props {
+  problem: ProblemEntry;
+  /** Сделать заголовок ссылкой на страницу задачи. */
+  link?: boolean;
+}
+
+const { problem, link = false } = Astro.props;
+const { data } = problem;
+const { Content } = await render(problem);
+---
+
+<article
+  class="card problem"
+  id={`pr-${problem.id}`}
+  data-problem
+  data-olymp={data.olympiad}
+  data-dir={data.direction}
+  data-level={data.level}
+>
+  <div class="pmeta">
+    <span class="src">{sourceLabel(data)}</span>
+    <span class={`badge lv${data.level}`}>{LEVELS[data.level]}</span>
+  </div>
+  <h3>{link ? <a href={url(`problems/${problem.id}`)}>{data.title}</a> : data.title}</h3>
+  <p class="ptopic">{DIRECTIONS[data.direction]} · {data.topic}</p>
+  <div class="ptext">
+    <Content components={{ Hint, Solution }} />
+  </div>
+</article>

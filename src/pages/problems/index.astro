@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import ProblemsFilter from '../../components/ProblemsFilter.tsx';
+import { getProblems } from '../../lib/content';
+import { OLYMPIADS, OLYMPIAD_IDS } from '../../data/olympiads';
+import { problemsCount } from '../../lib/format';
+
+const problems = await getProblems();
+
+// Группы по олимпиадам в порядке из src/data/olympiads.ts; пустые олимпиады пропускаем.
+const groups = OLYMPIAD_IDS.map((id) => ({
+  id,
+  name: OLYMPIADS[id].name,
+  short: OLYMPIADS[id].short,
+  items: problems.filter((p) => p.data.olympiad === id),
+})).filter((g) => g.items.length > 0);
+
+const chips = groups.map((g) => ({ id: g.id, short: g.short, count: g.items.length }));
+---
+
+<BaseLayout
+  title="Задачи"
+  description="Каталог олимпиадных задач с подсказками и решениями. Задачи можно отобрать по олимпиаде, направлению и сложности."
+>
+  <h1>Задачи</h1>
+  <p class="lead">
+    Каждая задача отмечена олимпиадой, из которой она взята. Выберите олимпиаду или просмотрите все задачи,
+    сгруппированные по олимпиадам.
+  </p>
+
+  <ProblemsFilter client:load olympiads={chips} total={problems.length} />
+
+  {
+    groups.map((g) => (
+      <section class="group" data-group>
+        <h2>
+          {g.name}
+          <span class="count" data-group-count>
+            {problemsCount(g.items.length)}
+          </span>
+        </h2>
+        <div class="stack">
+          {g.items.map((p) => (
+            <ProblemCard problem={p} link />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <p class="empty" id="problems-empty" hidden>По выбранным условиям задач нет. Попробуйте изменить фильтры.</p>
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProblemCard from '../../components/ProblemCard.astro';
+import Example from '../../components/Example.astro';
+import Answer from '../../components/Answer.astro';
+import { getLessons, getProblems, problemsOfLesson } from '../../lib/content';
+import { DIRECTIONS, LEVELS } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((lesson, i) => ({
+    params: { slug: lesson.id },
+    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { lesson, prev, next } = Astro.props;
+const { data } = lesson;
+
+const { Content, headings } = await render(lesson);
+const practice = problemsOfLesson(await getProblems(), lesson.id);
+const jumps = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout title={data.title} description={data.lead}>
+  <a class="back" href={url('lessons')}>← Все уроки</a>
+  <div class="tags">
+    <span class="tag">{DIRECTIONS[data.direction]}</span>
+    <span class="tag">{data.topic}</span>
+    <span class={`badge lv${data.level}`}>{LEVELS[data.level]}</span>
+  </div>
+  <h1>{data.title}</h1>
+  <p class="lead">{data.lead}</p>
+
+  <div class="jump">
+    {jumps.map((h) => <a class="chip" href={`#${h.slug}`}>{h.text}</a>)}
+    {practice.length > 0 && <a class="chip" href="#practice">Задачи ({practice.length})</a>}
+  </div>
+
+  <div class="prose lesson-body">
+    <Content components={{ Example, Answer }} />
+  </div>
+
+  {
+    practice.length > 0 && (
+      <section class="block" id="practice" style="margin-top: 34px">
+        <h2>Задачи для самостоятельного решения</h2>
+        <p class="muted">Сначала попробуйте решить сами. Подсказка и решение скрыты, их можно открыть.</p>
+        <div class="stack">
+          {practice.map((p) => (
+            <ProblemCard problem={p} link />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <nav class="pager" aria-label="Другие уроки">
+    {
+      prev ? (
+        <a class="card" href={url(`lessons/${prev.id}`)}>
+          <span class="dirlabel">← Предыдущий урок</span>
+          <div class="t">{prev.data.title}</div>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a class="card next" href={url(`lessons/${next.id}`)}>
+          <span class="dirlabel">Следующий урок →</span>
+          <div class="t">{next.data.title}</div>
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>

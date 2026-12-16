@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LessonsFilter from '../../components/LessonsFilter.tsx';
+import { getLessons, getProblems, problemsOfLesson } from '../../lib/content';
+import { DIRECTIONS, LEVELS, type Direction } from '../../lib/labels';
+import { problemsCount } from '../../lib/format';
+import { url } from '../../lib/url';
+
+const [lessons, problems] = await Promise.all([getLessons(), getProblems()]);
+
+const directions: Direction[] = ['math', 'info'];
+const groups = directions
+  .map((direction) => ({
+    direction,
+    items: lessons.filter((l) => l.data.direction === direction),
+  }))
+  .filter((g) => g.items.length > 0);
+---
+
+<BaseLayout
+  title="Уроки"
+  description="Уроки по олимпиадной математике и информатике: теория, разобранные примеры и задачи для самостоятельного решения."
+>
+  <h1>Уроки</h1>
+  <p class="lead">Каждый урок состоит из теории, разобранных примеров и задач для самостоятельного решения.</p>
+
+  <LessonsFilter client:load />
+
+  {
+    groups.map((g) => (
+      <section class="group" data-group>
+        <h2>{DIRECTIONS[g.direction]}</h2>
+        <div class="grid2" style="margin-bottom: 0">
+          {g.items.map((l) => (
+            <a class="card lesson-card" href={url(`lessons/${l.id}`)} data-lesson data-dir={l.data.direction}>
+              <div class="row">
+                <span class="topic" style="margin: 0">{l.data.topic}</span>
+                <span class={`badge lv${l.data.level}`}>{LEVELS[l.data.level]}</span>
+              </div>
+              <h3>{l.data.title}</h3>
+              <p>{l.data.lead}</p>
+              <span class="foot">{problemsCount(problemsOfLesson(problems, l.id).length)} · Открыть →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>

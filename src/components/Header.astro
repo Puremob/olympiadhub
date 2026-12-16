@@ -1,0 +1,22 @@
+---
+import { url } from '../lib/url';
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const rel = Astro.url.pathname.slice(base.length) || '/';
+const section = rel === '/' ? 'home' : rel.startsWith('/lessons') ? 'lessons' : rel.startsWith('/problems') ? 'problems' : '';
+
+const links = [
+  { id: 'home', label: 'Главная', path: '' },
+  { id: 'lessons', label: 'Уроки', path: 'lessons' },
+  { id: 'problems', label: 'Задачи', path: 'problems' },
+];
+---
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href={url('')}>Olympiad Hub</a>
+    <nav aria-label="Основная навигация">
+      {links.map((l) => <a href={url(l.path)} aria-current={section === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+  </div>
+</header>
