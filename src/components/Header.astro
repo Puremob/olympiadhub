@@ -11,6 +11,7 @@ const links = [
   { id: 'problems', label: 'Задачи', path: 'problems' },
 ];
 ---
+<<<<<<< HEAD
 <header class="topbar">
   <div class="wrap">
     <a class="logo" href={url('')}>
@@ -27,3 +28,14 @@ const links = [
     </nav>
   </div>
 </header>
+=======
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href={url('')}>Olympiad Hub</a>
+    <nav aria-label="Основная навигация">
+      {links.map((l) => <a href={url(l.path)} aria-current={section === l.id ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+  </div>
+</header>
+>>>>>>> 5d00317c263180b36c5fea5b3d8d120204abd46f
